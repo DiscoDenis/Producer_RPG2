@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Producer RPG</title>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+      max-width: 600px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+    .question {
+      margin-bottom: 20px;
+    }
+    .options button {
+      display: block;
+      width: 100%;
+      margin: 10px 0;
+      padding: 14px;
+      font-size: 16px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      background-color: #f9f9f9;
+      -webkit-appearance: none;
+    }
+    .options button:active {
+      background-color: #ddd;
+    }
+    .result {
+      text-align: center;
+      font-size: 22px;
+      font-weight: bold;
+    }
+    canvas {
+      display: block;
+      margin: 20px auto;
+      background: #f0f0f0;
+      border: 1px solid #ccc;
+      width: 100%;
+      height: auto;
+    }
+  </style>
+</head>
+<body>
+  <h1>🎬 Producer RPG</h1>
+  <div id="game"></div>
+  <canvas id="sceneCanvas" width="500" height="200"></canvas>
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      let level1 = [
+  {
+    "scene": "Kalkulationsphase: Du sollst dem Kunden die erste grobe Budgetschätzung geben. Der Kunde fragt: 'Warum kostet ein Drehtag mit Schauspielern 80.000 Euro?'",
+    "options": [
+      "Weil das Budget komplett willkürlich ist.",
+      "Weil wir auch Drohnen und Tiere dabei haben.",
+      "Weil professionelle Schauspieler, ein Filmteam, Technik, Rechte und Versicherungskosten inkludiert sind."
+    ],
+    "correct": 2
+  },
+  {
+    "scene": "Drehplanung: Der Kunde sieht den Drehplan und fragt: 'Brauchen wir wirklich zwei Drehtage?'",
+    "options": [
+      "Nein, wir können alles in zwei Stunden abdrehen!",
+      "Ja, weil wir mehrere Locations, Lichtwechsel und Schauspieler-Koordination haben.",
+      "Nur wenn das Wetter schlecht wird."
+    ],
+    "correct": 1
+  },
+  {
+    "scene": "Drehbeginn: Der Kunde fragt, warum 30 Leute am Set sind.",
+    "options": [
+      "Weil alle gerne beim Film mitmachen wollen.",
+      "Weil jedes Gewerk wie Kamera, Licht, Ton, Maske, Ausstattung und Regie ihr eigenes Team hat.",
+      "Weil das Catering sehr gut ist."
+    ],
+    "correct": 1
+  },
+  {
+    "scene": "Drehtag 1: Es regnet plötzlich. Der Kunde fragt: 'Können wir das einfach morgen nachholen?'",
+    "options": [
+      "Klar, morgen ist sowieso nichts los.",
+      "Leider nein, da Schauspieler und Team bereits für andere Produktionen gebucht sind und der Location-Zeitplan eng ist.",
+      "Ja, das geht nur wenn wir keine Technik benutzen."
+    ],
+    "correct": 1
+  },
+  {
+    "scene": "Drehpause: Der Kunde fragt, warum die Kamera so groß ist. 'Reicht nicht ein iPhone?'",
+    "options": [
+      "Ein iPhone sieht eh besser aus.",
+      "Professionelle Filmkameras bieten volle Kontrolle über Licht, Schärfe und Bilddynamik, was für TV-Standards notwendig ist.",
+      "Weil wir sonst zu viel Akku brauchen."
+    ],
+    "correct": 1
+  },
+  {
+    "scene": "Postproduktion beginnt. Der Kunde fragt: 'Warum dauert der Schnitt eine Woche für nur 30 Sekunden?'",
+    "options": [
+      "Weil der Cutter langsam arbeitet.",
+      "Weil der Schnitt, Sound, Musik, Color Grading und Freigabeschleifen Zeit brauchen, um höchste Qualität zu gewährleisten.",
+      "Weil wir auf Mondphasen warten."
+    ],
+    "correct": 1
+  },
+  {
+    "scene": "Musik: Der Kunde will 'Happy' von Pharrell Williams verwenden. 'Das kostet doch nix, oder?'",
+    "options": [
+      "Stimmt, ist bestimmt frei verfügbar.",
+      "Doch, bekannte Musikrechte kosten oft sechsstellig – alternativ bieten wir hochwertige Library-Tracks an.",
+      "Nur wenn Pharrell im Spot mitspielt."
+    ],
+    "correct": 1
+  },
+  {
+    "scene": "Final Cut: Der Kunde fragt, ob sein Neffe den Spot noch schnell 'bisschen cooler' schneiden kann.",
+    "options": [
+      "Klar, jeder darf mal ran!",
+      "Gerne, aber jede Änderung bedeutet neue Freigaben, zusätzlichen Aufwand und Risiken für den Sendetermin.",
+      "Wenn er Photoshop hat, geht das."
+    ],
+    "correct": 1
+  },
+  {
+    "scene": "Sendekopie: Der Kunde fragt, ob wir den Film auch einfach über WhatsApp verschicken können.",
+    "options": [
+      "Ja, aber dann nur in 240p.",
+      "Für TV-Ausstrahlung müssen spezifische technische Standards eingehalten werden. Dafür gibt es spezielle Upload-Portale.",
+      "Nur wenn der Fernseher WhatsApp hat."
+    ],
+    "correct": 1
+  },
+  {
+    "scene": "Nach Ausstrahlung: Der Kunde fragt, ob das jetzt automatisch viral geht.",
+    "options": [
+      "Natürlich. Ist ja ein guter Spot.",
+      "Virale Effekte kann man nicht garantieren. Wir empfehlen eine begleitende Mediaplanung und Social Kampagne.",
+      "Nur wenn wir Katzen einbauen."
+    ],
+    "correct": 1
+  }
+];
+let level2 = [
+  {
+    "scene": "Der Kunde möchte, dass sein Hund die Hauptrolle spielt.",
+    "options": [
+      "Natürlich, wir schicken ihm das Drehbuch.",
+      "Hunde können schwierig sein am Set – wir bräuchten ein erfahrenes Tiertrainingsteam.",
+      "Dann braucht er auch eine Oscar-Nominierung."
+    ],
+    "correct": 1
+  },
+  {
+    "scene": "Der Kunde fragt: 'Kann das Logo am Ende auch singen?'",
+    "options": [
+      "Wir können Sounddesign machen, aber Logos singen nicht.",
+      "Klar, mit KI geht alles.",
+      "Nur wenn es Stimmbänder hat."
+    ],
+    "correct": 0
+  },
+  {
+    "scene": "Der Kunde will eine Explosion, aber ohne Pyrotechnik oder CGI.",
+    "options": [
+      "Wir nutzen Origami.",
+      "Wir filmen eine Rakete vom Spielzeugladen.",
+      "Das ist leider nicht möglich – eine echte Explosion braucht Sicherheit oder CGI."
+    ],
+    "correct": 2
+  },
+  {
+    "scene": "Der Kunde fragt, ob der Spot morgen im Kino laufen kann.",
+    "options": [
+      "Sicher, wir bringen ihn einfach mit dem USB-Stick vorbei.",
+      "Kinos brauchen DCPs und Freigaben – das dauert mehrere Tage.",
+      "Nur wenn das Kino leer ist."
+    ],
+    "correct": 1
+  },
+  {
+    "scene": "Der Kunde will das Voice-Over selbst sprechen – aber er stottert.",
+    "options": [
+      "Kein Problem, wir nehmen jedes Wort einzeln auf.",
+      "Dann nehmen wir lieber einen professionellen Sprecher mit ähnlicher Stimme.",
+      "Wir lassen es KI-generieren."
+    ],
+    "correct": 1
+  },
+  {
+    "scene": "Der Kunde fragt: 'Brauchen wir wirklich eine Genehmigung für den Drohnenflug?'",
+    "options": [
+      "Nein, Drohnen sind frei wie Vögel.",
+      "Doch, es gelten Luftfahrtgesetze – ohne Genehmigung dürfen wir nicht fliegen.",
+      "Nur wenn die Drohne über 10 kg wiegt."
+    ],
+    "correct": 1
+  },
+  {
+    "scene": "Der Kunde will, dass sein Produkt 'magisch leuchtet'.",
+    "options": [
+      "Wir machen das mit Licht, VFX oder Farbe – aber nicht mit echter Magie.",
+      "Wir holen einen Zauberer.",
+      "Wir nehmen eine Taschenlampe."
+    ],
+    "correct": 0
+  },
+  {
+    "scene": "Der Kunde fragt: 'Können wir die ganze Stadt absperren für einen Shot?'",
+    "options": [
+      "Ja, wir rufen einfach das Ordnungsamt an.",
+      "Das ist sehr aufwändig – wir können mit Komparsen oder VFX arbeiten.",
+      "Wenn wir früh genug aufstehen, klappt das."
+    ],
+    "correct": 1
+  },
+  {
+    "scene": "Der Kunde fragt, ob der Spot auch auf Kassette geliefert werden kann.",
+    "options": [
+      "Das wird schwierig, aber wir können ein Spezialstudio beauftragen.",
+      "Klar, VHS lebt!",
+      "Nur wenn wir ein Museum finden."
+    ],
+    "correct": 0
+  },
+  {
+    "scene": "Der Kunde fragt, ob du nicht einfach alles selbst machen kannst, Kamera, Schnitt, Ton etc.",
+    "options": [
+      "Natürlich, das ist effizienter.",
+      "Nein, das würde die Qualität massiv beeinträchtigen – jedes Gewerk braucht Profis.",
+      "Wenn du mir einen Kaffee bringst, vielleicht."
+    ],
+    "correct": 1
+  }
+];
+let questions = level1;
+
+      let current = 0;
+      const gameDiv = document.getElementById("game");
+      const canvas = document.getElementById("sceneCanvas");
+      const ctx = canvas.getContext("2d");
+
+      function drawScene(index) {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.fillStyle = "#e0e0e0";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.fillStyle = "#333";
+        ctx.font = "bold 20px sans-serif";
+        ctx.fillText("🎬 Szene " + (index + 1), 180, 100);
+      }
+
+      function showIntro() {
+        gameDiv.innerHTML = "";
+        const intro = document.createElement("div");
+        intro.className = "question";
+
+        const text = document.createElement("p");
+        text.innerHTML = `
+          🎬 <strong>Willkommen bei PRODUCER RPG!</strong><br><br>
+          Du bist Producer in einer renommierten Produktionsfirma.<br><br>
+          Ein Kunde tritt an dich heran und fragt:<br>
+          <em>„Kannst du für mich einen 30-Sekunden-TV-Spot produzieren?“</em><br><br>
+          Du nimmst die Herausforderung an. Doch der Weg ist nicht leicht –<br>
+          der Kunde wird dir während des Projekts viele Fragen stellen...<br><br>
+          Bist du bereit?
+        `;
+        intro.appendChild(text);
+
+        const startBtn = document.createElement("button");
+        startBtn.textContent = "✅ Ja, los geht's!";
+        startBtn.style.marginTop = "20px";
+        startBtn.style.fontSize = "16px";
+        startBtn.style.padding = "10px 20px";
+        startBtn.style.borderRadius = "8px";
+        startBtn.addEventListener("click", () => {
+          current = 0;
+          showQuestion();
+        });
+
+        gameDiv.appendChild(intro);
+        gameDiv.appendChild(startBtn);
+      }
+
+      function showQuestion() {
+        gameDiv.innerHTML = "";
+        drawScene(current);
+
+        const q = questions[current];
+
+        const questionContainer = document.createElement("div");
+        questionContainer.className = "question";
+
+        const sceneText = document.createElement("p");
+        sceneText.innerHTML = `<strong>Szene ${current + 1} von ${questions.length}</strong>`;
+        questionContainer.appendChild(sceneText);
+
+        const description = document.createElement("p");
+        description.textContent = q.scene;
+        questionContainer.appendChild(description);
+
+        const optionsContainer = document.createElement("div");
+        optionsContainer.className = "options";
+
+        q.options.forEach((opt, idx) => {
+          const btn = document.createElement("button");
+          btn.textContent = opt;
+          btn.addEventListener("click", () => handleAnswer(idx));
+          optionsContainer.appendChild(btn);
+        });
+
+        gameDiv.appendChild(questionContainer);
+        gameDiv.appendChild(optionsContainer);
+      }
+
+      function handleAnswer(index) {
+        const isCorrect = index === questions[current].correct;
+        if (isCorrect) {
+          current++;
+          if (current < questions.length) {
+            showQuestion();
+          } else {
+            showResult(true);
+          }
+        } else {
+          showResult(false);
+        }
+      }
+
+      function showResult(won) {
+        gameDiv.innerHTML = "";
+
+        const resultDiv = document.createElement("div");
+        resultDiv.className = "result";
+
+        if (won) {
+        if (questions === level2) {
+          resultDiv.innerHTML = "👑 Du hast auch den zweiten Film erfolgreich produziert!<br><br>Der Kunde ist begeistert –<br><strong>Du bist jetzt der König der Werbefilme! 🎬👑</strong><br><br>";
+          addRestartButton();
+        } else {
+          resultDiv.innerHTML = "🏆 Projekt gemeistert!<br>Du hast den Spot erfolgreich produziert!";
+          const nextBtn = document.createElement("button");
+          nextBtn.textContent = "🏆 Award abholen";
+          nextBtn.style.marginTop = "20px";
+          nextBtn.style.fontSize = "16px";
+          nextBtn.style.padding = "10px 20px";
+          nextBtn.style.borderRadius = "8px";
+          nextBtn.addEventListener("click", () => {
+            gameDiv.innerHTML = "";
+            const msg = document.createElement("div");
+            msg.className = "result";
+            msg.innerHTML = "🥇 Du hast den ersten Film erfolgreich produziert!<br><br>Der Kunde ist begeistert und fragt:<br><em>'Können wir gleich noch einen drehen – diesmal noch kreativer?'</em><br><br>Jetzt beginnt <strong>Level 2</strong>!<br>Schaffst du es, wirst du <strong>der König der Werbefilme! 👑</strong>";
+            gameDiv.appendChild(msg);
+            setTimeout(() => {
+              questions = level2;
+              current = 0;
+              score = 0;
+              showQuestion();
+            }, 4000);
+          });
+          gameDiv.appendChild(nextBtn);
+        }
+
+        } else {
+          resultDiv.innerHTML = "💥 Projekt gescheitert!<br>Deine Produktionsfirma ist pleite.";
+        }
+
+        const restartBtn = document.createElement("button");
+        restartBtn.textContent = "🔄 Neustart";
+        restartBtn.style.marginTop = "20px";
+        restartBtn.style.fontSize = "16px";
+        restartBtn.style.padding = "10px 20px";
+        restartBtn.style.borderRadius = "8px";
+        restartBtn.addEventListener("click", () => {
+          current = 0;
+          
+      function addRestartButton() {
+        const restartBtn = document.createElement("button");
+        restartBtn.textContent = "🔄 Neu starten";
+        restartBtn.style.marginTop = "20px";
+        restartBtn.style.fontSize = "16px";
+        restartBtn.style.padding = "10px 20px";
+        restartBtn.style.borderRadius = "8px";
+        restartBtn.addEventListener("click", () => {
+          questions = level1;
+          current = 0;
+          score = 0;
+          showIntro();
+        });
+        gameDiv.appendChild(restartBtn);
+      }
+
+
+      showIntro();
+        });
+
+        gameDiv.appendChild(resultDiv);
+        gameDiv.appendChild(restartBtn);
+      }
+
+      
+      function addRestartButton() {
+        const restartBtn = document.createElement("button");
+        restartBtn.textContent = "🔄 Neu starten";
+        restartBtn.style.marginTop = "20px";
+        restartBtn.style.fontSize = "16px";
+        restartBtn.style.padding = "10px 20px";
+        restartBtn.style.borderRadius = "8px";
+        restartBtn.addEventListener("click", () => {
+          questions = level1;
+          current = 0;
+          score = 0;
+          showIntro();
+        });
+        gameDiv.appendChild(restartBtn);
+      }
+
+
+      showIntro();
+    });
+  </script>
+</body>
+</html>
